@@ -1,0 +1,511 @@
+<html lang="tr">
+<head>
+<title>EMIRBEY</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;700&family=Orbitron:wght@600;800&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+}
+
+body {
+    background-color: #000000;
+    font-family: 'Inconsolata', monospace;
+    font-size: 1.3rem;
+    color: rgba(128, 255, 128, 0.85);
+    text-shadow:
+        0 0 1ex rgba(51, 255, 51, 1),
+        0 0 2px rgba(255, 255, 255, 0.8);
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* GIF ARKA PLAN SİSTEMİ */
+.bg-gif {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('https://i.pinimg.com/originals/0d/fb/30/0dfb30f4aed56ed3d4419d23f6be7318.gif') no-repeat center center fixed;
+    background-size: cover;
+    filter: blur(1px) brightness(0.65);
+    transform: scale(1.02);
+    z-index: 0;
+}
+
+/* KAR TANESİ GİBİ YAĞAN 01 CANVAS */
+#snowCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* AY YILDIZ LOGO STİLİ */
+.logo-container {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.ay-yildiz {
+    width: 140px;
+    max-width: 40vw;
+    filter: drop-shadow(0 0 10px rgba(128, 255, 128, 0.6));
+}
+
+/* GİRİŞ EKRANI */
+#entryScreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+#entryScreen button {
+    font-family: 'Inconsolata', monospace;
+    font-size: 1.4rem;
+    padding: 15px 35px;
+    background: transparent;
+    border: 1px solid rgba(128, 255, 128, 0.8);
+    color: rgba(128, 255, 128, 0.8);
+    cursor: pointer;
+    text-shadow: 0 0 5px rgba(51,255,51,1);
+    transition: 0.3s;
+}
+
+#entryScreen button:hover {
+    background: rgba(128,255,128,0.1);
+    box-shadow: 0 0 10px rgba(128,255,128,0.5);
+}
+
+.overlay {
+    pointer-events: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background:
+        repeating-linear-gradient(180deg,
+            rgba(0, 0, 0, 0) 0,
+            rgba(0, 0, 0, 0.3) 50%,
+            rgba(0, 0, 0, 0) 100%);
+    background-size: auto 4px;
+    z-index: 99;
+}
+
+.overlay::before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-image: linear-gradient(0deg,
+            transparent 0%,
+            rgba(32, 128, 32, 0.2) 2%,
+            rgba(32, 128, 32, 0.8) 3%,
+            rgba(32, 128, 32, 0.2) 3%,
+            transparent 100%);
+    animation: scan 7.5s linear infinite;
+}
+
+@keyframes scan {
+    0% { background-position: 0 -100vh; }
+    100% { background-position: 0 100vh; }
+}
+
+/* TERMINAL: SOLA HIZALANDI */
+.terminal {
+    position: relative;
+    z-index: 10;
+    width: 1000px;
+    max-width: 100%;
+    padding: 4rem 2rem 4rem 4rem;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+/* TEKNOLOJİK FONT VE BAŞLIK */
+h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    word-break: break-word;
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px rgba(51, 255, 51, 0.8);
+}
+
+.output {
+    margin-bottom: 12px;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.output::before {
+    content: "> ";
+}
+
+/* OK SEMBOLÜ OLMAYAN ÖZEL SATIRLAR */
+.no-default-prefix::before {
+    content: "" !important;
+}
+
+.errorcode {
+    color: white;
+}
+
+/* MAVİ VE BEYAZ İLETİŞİM STİLLERİ */
+.contact-blue {
+    color: #00e5ff;
+    text-shadow: 0 0 8px rgba(0, 229, 255, 0.9), 0 0 15px rgba(0, 229, 255, 0.6);
+}
+
+.contact-white {
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+/* IP SATIRI VE KIRMIZI BAŞLIK STİLLERİ */
+.ip-output {
+    margin-top: 2.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.ip-title-red {
+    color: #ff2222;
+    text-shadow: 0 0 8px rgba(255, 34, 34, 0.9), 0 0 15px rgba(255, 34, 34, 0.5);
+}
+
+.blinking-ip {
+    color: #ff9900;
+    animation: blinkGlowOrange 1.2s infinite alternate ease-in-out;
+}
+
+@keyframes blinkGlowOrange {
+    0% {
+        opacity: 0.2;
+        text-shadow: 0 0 2px rgba(255, 153, 0, 0.2);
+    }
+    100% {
+        opacity: 1;
+        text-shadow: 0 0 12px rgba(255, 153, 0, 1), 0 0 20px rgba(255, 153, 0, 0.8);
+    }
+}
+
+/* RADAR BÖLÜMÜ */
+.radar-wrapper {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.radar-box {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 2px solid rgba(128, 255, 128, 0.8);
+    background: rgba(4, 22, 7, 0.35);
+    box-shadow: 0 0 15px rgba(51, 255, 51, 0.4);
+    overflow: hidden;
+    backdrop-filter: blur(1px);
+}
+
+#radarCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* MOBIL UYUM */
+@media (max-width: 768px) {
+    body {
+        font-size: 1.1rem;
+    }
+
+    .terminal {
+        padding: 2rem 1.2rem;
+    }
+
+    h1 {
+        font-size: 1.7rem;
+        letter-spacing: 1.5px;
+    }
+
+    #entryScreen button {
+        font-size: 1.2rem;
+        padding: 12px 28px;
+    }
+
+    .radar-box {
+        width: 130px;
+        height: 130px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- GIF ARKA PLAN -->
+<div class="bg-gif"></div>
+
+<!-- KAR TANESİ VE MOUSE ETKİLEŞİMLİ CANVAS -->
+<canvas id="snowCanvas"></canvas>
+
+<!-- GİRİŞ EKRANI -->
+<div id="entryScreen">
+    <button onclick="enterSite()">SİTEYE GİR</button>
+</div>
+
+<div class="overlay"></div>
+
+<!-- SES -->
+<audio id="bgMusic" loop>
+    <source src="https://cdn.imageurlgenerator.com/uploads/95876517-5613-40bb-b401-579d140eeb95.mp3" type="audio/mpeg">
+</audio>
+
+<div class="terminal">
+    <!-- AY YILDIZ SEMBOLÜ -->
+    <div class="logo-container">
+        <img src="https://www.freepnglogos.com/uploads/ay-yildiz-png/ay-yildiz-beyaz-foto-png-35.png" class="ay-yildiz" alt="Ay Yıldız">
+    </div>
+
+    <h1>EMIRBEY <span class="errorcode">SERVICES</span></h1>
+    <p class="output">SİNYAL VE SİBER İSTİHBARAT İLE DİJİTAL SINIRLARIN KORUNMASI VE ANALİZİ</p>
+    <p class="output">ANOMALİ TESPİTİ VE TEHDİT İSTİHBARATI İLE PROAKTİF SAVUNMA STRATEJİLERİ</p>
+    <p class="output">TEHDİT AKTÖRLERİNİN TAKTİKSEL ANALİZİ VE DİJİTAL SAVUNMA MİMARİSİ</p>
+    <p class="output">SİBER TEHDİT EKOSİSTEMİNİN İSTİHBARİ MODELLEMESİ VE RİSK ANALİZİ</p>
+    <p class="output">SİNYAL KESİŞİMİ VE VERİ KORELASYONU İLE DERİN İZ SÜRME</p>
+    <p class="output">KRİPTOGRAFİK VERİ KORUMA VE STRATEJİK İLETİŞİM GÜVENLİĞİ</p>
+    <p class="output">SİBER HARP VE OTONOM TEHDİT ENGELLEME MİMARİSİ</p>
+    
+    <!-- MAVİ İLETİŞİM BAŞLIĞI VE BEYAZ METİN -->
+    <p class="output no-default-prefix"><span class="contact-blue">&gt; İLETİŞİM : </span><span class="contact-white">EMİR0X0409</span></p>
+    
+    <!-- KIRMIZI SOL OK VE IP BAŞLIĞI -->
+    <p class="output ip-output no-default-prefix"><span class="ip-title-red">&gt; IP ADRESİNİZ : </span><span id="userIp" class="blinking-ip">SISTEM TESPIT EDIYOR...</span></p>
+
+    <!-- GERÇEK ZAMANLI RADAR CANVAS -->
+    <div class="radar-wrapper">
+        <div class="radar-box">
+            <canvas id="radarCanvas" width="160" height="160"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+function enterSite() {
+    const audio = document.getElementById("bgMusic");
+    const screen = document.getElementById("entryScreen");
+
+    audio.play().catch(e => console.log("Ses oynatma engellendi:", e));
+    screen.style.display = "none";
+}
+
+// IP Adresini Çeken Fonksiyon
+fetch('https://api.ipify.org?format=json')
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('userIp').innerText = data.ip;
+    })
+    .catch(error => {
+        document.getElementById('userIp').innerText = 'TESPIT EDILEMEDI';
+        console.error('IP alma hatası:', error);
+    });
+
+// MOUSE ETKİLEŞİMLİ KAR 01 YAĞMURU
+const canvas = document.getElementById('snowCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const mouse = {
+    x: -1000,
+    y: -1000,
+    radius: 120
+};
+
+window.addEventListener('mousemove', (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+});
+
+window.addEventListener('mouseleave', () => {
+    mouse.x = -1000;
+    mouse.y = -1000;
+});
+
+const flakeCount = 130;
+const flakes = [];
+
+for (let i = 0; i < flakeCount; i++) {
+    flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        baseX: Math.random() * canvas.width,
+        text: Math.random() > 0.5 ? '1' : '0',
+        size: Math.random() * 10 + 10,
+        speedY: Math.random() * 1.5 + 0.8,
+        speedX: Math.random() * 0.8 - 0.4,
+        velX: 0,
+        velY: 0,
+        opacity: Math.random() * 0.5 + 0.25
+    });
+}
+
+function renderSnow() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+
+        const dx = mouse.x - f.x;
+        const dy = mouse.y - f.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < mouse.radius) {
+            const angle = Math.atan2(dy, dx);
+            const force = (mouse.radius - distance) / mouse.radius;
+            f.velX -= Math.cos(angle) * force * 4;
+            f.velY -= Math.sin(angle) * force * 4;
+        }
+
+        f.x += f.velX + f.speedX;
+        f.y += f.velY + f.speedY;
+
+        f.velX *= 0.92;
+        f.velY *= 0.92;
+
+        ctx.fillStyle = `rgba(128, 255, 128, ${f.opacity})`;
+        ctx.font = `${f.size}px 'Inconsolata', monospace`;
+        ctx.fillText(f.text, f.x, f.y);
+
+        if (f.y > canvas.height + 20) {
+            f.y = -20;
+            f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+    }
+
+    requestAnimationFrame(renderSnow);
+}
+renderSnow();
+
+// GERÇEK RADAR TARAMA VE TESPİT SİSTEMİ (CANVAS)
+const rCanvas = document.getElementById('radarCanvas');
+const rCtx = rCanvas.getContext('2d');
+const center = { x: 80, y: 80 };
+const radius = 75;
+
+let sweepAngle = 0;
+
+const targets = [
+    { dist: 45, angle: 1.2, speedAngle: 0.003, alpha: 0 },
+    { dist: 62, angle: 4.1, speedAngle: -0.002, alpha: 0 }
+];
+
+function drawRadar() {
+    rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
+
+    rCtx.strokeStyle = 'rgba(128, 255, 128, 0.25)';
+    rCtx.lineWidth = 1;
+
+    rCtx.beginPath();
+    rCtx.arc(center.x, center.y, 25, 0, Math.PI * 2);
+    rCtx.arc(center.x, center.y, 50, 0, Math.PI * 2);
+    rCtx.stroke();
+
+    rCtx.beginPath();
+    rCtx.moveTo(center.x - radius, center.y);
+    rCtx.lineTo(center.x + radius, center.y);
+    rCtx.moveTo(center.x, center.y - radius);
+    rCtx.lineTo(center.x, center.y + radius);
+    rCtx.stroke();
+
+    const sweepGradient = rCtx.createConicGradient(sweepAngle, center.x, center.y);
+    sweepGradient.addColorStop(0, 'rgba(51, 255, 51, 0.55)');
+    sweepGradient.addColorStop(0.15, 'rgba(51, 255, 51, 0.0)');
+    sweepGradient.addColorStop(1, 'rgba(51, 255, 51, 0.0)');
+
+    rCtx.fillStyle = sweepGradient;
+    rCtx.beginPath();
+    rCtx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+    rCtx.fill();
+
+    const lineX = center.x + Math.cos(sweepAngle) * radius;
+    const lineY = center.y + Math.sin(sweepAngle) * radius;
+    rCtx.strokeStyle = 'rgba(128, 255, 128, 0.8)';
+    rCtx.beginPath();
+    rCtx.moveTo(center.x, center.y);
+    rCtx.lineTo(lineX, lineY);
+    rCtx.stroke();
+
+    targets.forEach(t => {
+        t.angle += t.speedAngle;
+        if (t.angle > Math.PI * 2) t.angle -= Math.PI * 2;
+        if (t.angle < 0) t.angle += Math.PI * 2;
+
+        let angleDiff = sweepAngle - t.angle;
+        while (angleDiff < 0) angleDiff += Math.PI * 2;
+        while (angleDiff >= Math.PI * 2) angleDiff -= Math.PI * 2;
+
+        if (angleDiff < 0.1) {
+            t.alpha = 1.0;
+        } else {
+            t.alpha *= 0.985;
+        }
+
+        if (t.alpha > 0.02) {
+            const tx = center.x + Math.cos(t.angle) * t.dist;
+            const ty = center.y + Math.sin(t.angle) * t.dist;
+
+            rCtx.fillStyle = `rgba(255, 34, 34, ${t.alpha})`;
+            rCtx.shadowColor = '#ff0000';
+            rCtx.shadowBlur = 10;
+            rCtx.beginPath();
+            rCtx.arc(tx, ty, 3.5, 0, Math.PI * 2);
+            rCtx.fill();
+            rCtx.shadowBlur = 0;
+        }
+    });
+
+    sweepAngle += 0.025;
+    if (sweepAngle > Math.PI * 2) sweepAngle -= Math.PI * 2;
+
+    requestAnimationFrame(drawRadar);
+}
+
+drawRadar();
+</script>
+
+</body>
+</html>
